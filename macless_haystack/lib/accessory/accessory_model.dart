@@ -1,0 +1,397 @@
+import 'dart:convert';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:geocoding/geocoding.dart';
+import 'package:macless_haystack/accessory/accessory_battery.dart';
+import 'package:macless_haystack/accessory/accessory_icon_model.dart';
+import 'package:macless_haystack/findMy/find_my_controller.dart';
+import 'package:macless_haystack/location/location_model.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:logger/logger.dart';
+
+import '../findMy/models.dart';
+
+/// A location observed during a specific time interval.
+class LocationHistoryEntry {
+  final LatLng location;
+  final DateTime start;
+  DateTime end;
+
+  LocationHistoryEntry(this.location, this.start, this.end);
+
+  Map<String, dynamic> toJson() {
+    return {
+      'lat': location.latitude,
+      'lon': location.longitude,
+      'start': start.toIso8601String(),
+      'end': end.toIso8601String(),
+    };
+  }
+
+  static LocationHistoryEntry fromJson(Map<String, dynamic> json) {
+    return LocationHistoryEntry(
+      LatLng(json['lat'], json['lon']),
+      DateTime.parse(json['start'] as String),
+      DateTime.parse(json['end'] as String),
+    );
+  }
+}
+
+const defaultIcon = Icons.push_pin;
+
+class Accessory {
+  static final logger = Logger(
+    printer: PrettyPrinter(methodCount: 0),
+  );
+
+  /// The ID of the accessory key.
+  String id;
+
+  /// A hash of the public key.
+  /// An identifier for the private key stored separately in the key store.
+  String hashedPublicKey;
+
+  /// The display name of the accessory.
+  String name;
+  List<String> additionalKeys;
+
+  /// The display icon of the accessory.
+  String _icon;
+
+  /// The display color of the accessory.
+  Color color;
+
+  /// If the accessory is active.
+  bool isActive;
+
+  /// The timestamp of the last known location
+  /// (null if no location known).
+  DateTime? datePublished;
+
+  /// The last known locations coordinates
+  /// (null if no location known).
+  LatLng? _lastLocation;
+
+  /// The last known battery status
+  /// (null if battery data not found)
+  AccessoryBatteryStatus? lastBatteryStatus;
+
+  /// A list of known locations over time.
+  List<LocationHistoryEntry> locationHistory = [];
+  Map<String, dynamic> hashesWithTS = {};
+
+  /// Stores address information about the current location.
+  Future<Placemark?> place = Future.value(null);
+
+  LocationModel? locationModel;
+
+  bool hasChangedFlag = false;
+
+  /// Creates an accessory with the given properties.
+  Accessory(
+      {required this.id,
+      required this.name,
+      required this.hashedPublicKey,
+      required this.datePublished,
+      this.isActive = true,
+      LatLng? lastLocation,
+      String icon = 'mappin',
+      this.color = Colors.grey,
+      required this.additionalKeys,
+      required this.hashesWithTS,
+      required this.lastBatteryStatus,
+      required this.locationHistory,
+      this.locationModel})
+      : _icon = icon,
+        _lastLocation = lastLocation,
+        super() {
+    _init();
+  }
+
+  void _init() {
+    if (_lastLocation != null) {
+      place = locationModel?.getAddress(_lastLocation!) ?? Future.value(null);
+    }
+  }
+
+  /// Creates a new accessory with exactly the same properties of this accessory.
+  Accessory clone() {
+    return Accessory(
+        datePublished: datePublished,
+        id: id,
+        name: name,
+        hashedPublicKey: hashedPublicKey,
+        color: color,
+        icon: _icon,
+        isActive: isActive,
+        lastLocation: lastLocation,
+        hashesWithTS: hashesWithTS,
+        additionalKeys: additionalKeys,
+        locationHistory: locationHistory,
+        lastBatteryStatus: lastBatteryStatus,
+        locationModel: locationModel);
+  }
+
+  /// Updates the properties of this accessor with the new values of the [newAccessory].
+  void update(Accessory newAccessory) {
+    id = newAccessory.id;
+    name = newAccessory.name;
+    hashedPublicKey = newAccessory.hashedPublicKey;
+    color = newAccessory.color;
+    _icon = newAccessory._icon;
+    isActive = newAccessory.isActive;
+    hashesWithTS = newAccessory.hashesWithTS;
+    locationHistory = newAccessory.locationHistory;
+    additionalKeys = newAccessory.additionalKeys;
+  }
+
+  /// The last known location of the accessory.
+  LatLng? get lastLocation {
+    return _lastLocation;
+  }
+
+  /// The last known location of the accessory.
+  set lastLocation(LatLng? newLocation) {
+    _lastLocation = newLocation;
+    if (_lastLocation != null) {
+      place = locationModel?.getAddress(_lastLocation!) ?? Future.value(null);
+    }
+  }
+
+  /// The display icon of the accessory.
+  IconData get icon {
+    IconData? icon = AccessoryIconModel.mapIcon(_icon);
+    return icon ?? defaultIcon;
+  }
+
+  /// The cupertino icon name.
+  String get rawIcon {
+    return _icon;
+  }
+
+  /// The display icon of the accessory.
+  void setIcon(String icon) {
+    _icon = icon;
+  }
+
+  /// Creates an accessory from deserialized JSON data.
+  ///
+  /// Uses the same format as in [toJson]
+  ///
+  /// Typically used with JSON decoder.
+  /// ```dart
+  ///   String json = '...';
+  ///   var accessoryDTO = Accessory.fromJSON(jsonDecode(json));
+  /// ```
+  Accessory.fromJson(Map<String, dynamic> json, {this.locationModel})
+      : id = json['id'],
+        name = json['name'],
+        hashedPublicKey = json['hashedPublicKey'],
+        datePublished = json['datePublished'] != null
+            ? DateTime.fromMillisecondsSinceEpoch(json['datePublished'])
+            : null,
+        _lastLocation = json['latitude'] != null && json['longitude'] != null
+            ? LatLng(json['latitude'].toDouble(), json['longitude'].toDouble())
+            : null,
+        /*isDeployed is only for migration an can be removed in the future*/
+        isActive = json['isDeployed'] ?? json['isActive'],
+        _icon = json['icon'],
+        color = Color(int.parse(json['color'].substring(0, 8), radix: 16)),
+        lastBatteryStatus = json['lastBatteryStatus'] != null
+            ? AccessoryBatteryStatus.values.byName(json['lastBatteryStatus'])
+            : null,
+        hashesWithTS = json['hashesWithTS'] != null
+            ? jsonDecode(json['hashesWithTS']) as Map<String, dynamic>
+            : <String, dynamic>{},
+        additionalKeys =
+            json['additionalKeys']?.cast<String>() ?? List.empty() {
+    _init();
+  }
+
+  /// Creates a JSON map of the serialized accessory.
+  ///
+  /// Uses the same format as in [Accessory.fromJson].
+  ///
+  /// Typically used by JSON encoder.
+  /// ```dart
+  ///   var accessory = Accessory(...);
+  ///   jsonEncode(accessory);
+  /// ```
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'hashedPublicKey': hashedPublicKey,
+        'datePublished': datePublished?.millisecondsSinceEpoch,
+        'latitude': _lastLocation?.latitude,
+        'longitude': _lastLocation?.longitude,
+        'isActive': isActive,
+        'icon': _icon,
+        'color': color.toARGB32().toRadixString(16).padLeft(8, '0'),
+        'hashesWithTS': jsonEncode(hashesWithTS),
+        'additionalKeys': additionalKeys,
+        ...lastBatteryStatus != null
+            ? {'lastBatteryStatus': lastBatteryStatus!.name}
+            : {}
+      };
+
+  /// Returns the Base64 encoded hash of the advertisement key
+  /// (used to fetch location reports).
+  Future<String> getHashedAdvertisementKey() async {
+    var keyPair = await FindMyController.getKeyPair(hashedPublicKey);
+    return keyPair.getHashedAdvertisementKey();
+  }
+
+  /// Returns the Base64 encoded advertisement key
+  /// (sent out by the accessory via BLE).
+  Future<String> getAdvertisementKey() async {
+    var keyPair = await FindMyController.getKeyPair(hashedPublicKey);
+    return keyPair.getBase64AdvertisementKey();
+  }
+
+  /// Returns the Base64 encoded private key.
+  Future<String> getPrivateKey() async {
+    var keyPair = await FindMyController.getKeyPair(hashedPublicKey);
+    return keyPair.getBase64PrivateKey();
+  }
+
+  Future<String> getHashedPublicKey() async {
+    return hashedPublicKey;
+  }
+
+  Future<List<String>> getAdditionalPrivateKeys() {
+    return Stream.fromIterable(additionalKeys)
+        .asyncMap(
+            (hashedPublicKey) => FindMyController.getKeyPair(hashedPublicKey))
+        .map((event) => event.getBase64PrivateKey())
+        .toList();
+  }
+
+  void addLocationHistoryEntry(FindMyLocationReport report) {
+    var reportDate = report.timestamp!;
+    logger.d('Adding location history entry');
+
+    LocationHistoryEntry? closest;
+    //Find the closest history report by time
+    for (int i = 0; i < locationHistory.length; i++) {
+      LocationHistoryEntry currentPair = locationHistory[i];
+      //If it is between the first pair, we have the closest one and will finish
+      if (reportDate.isAtSameMomentAs(currentPair.start) ||
+          reportDate.isAtSameMomentAs(currentPair.end) ||
+          (reportDate.isAfter(locationHistory[0].start) &&
+              reportDate.isBefore(locationHistory[0].end))) {
+        closest = currentPair;
+        break;
+      }
+      //closest already set, but is earlier than current one
+      if (reportDate.isAtSameMomentAs(currentPair.start) ||
+          reportDate.isAtSameMomentAs(currentPair.end) ||
+          (closest != null &&
+              currentPair.start.isBefore(reportDate) &&
+              reportDate.isAfter(closest.start))) {
+        closest = currentPair;
+        continue;
+      }
+      if (reportDate.isAtSameMomentAs(currentPair.start) ||
+          (closest == null && currentPair.start.isBefore(reportDate))) {
+        closest = currentPair;
+        continue;
+      }
+    }
+
+    if (closest != null) {
+      logger.d('Found closest location history entry');
+      bool latIsClose =
+          (closest.location.latitude - report.latitude!).abs() <= 0.001;
+      bool lonIsClose =
+          (closest.location.longitude - report.longitude!).abs() <= 0.001;
+      if (latIsClose && lonIsClose) {
+        //similar
+        if (reportDate.isAfter(closest.end)) {
+          logger.d('Changing closest end date to $reportDate');
+          closest.end = reportDate;
+        } else {
+          logger.d('Date not changed, because is before current date.');
+        }
+      } else if (!reportDate.isAtSameMomentAs(closest.start) &&
+          !reportDate.isAtSameMomentAs(closest.end)) {
+        logger.d('Adding new one, because closest is too far away');
+        //not like before, so add new one
+        LocationHistoryEntry pair = LocationHistoryEntry(
+            LatLng(report.latitude!, report.longitude!),
+            reportDate,
+            reportDate);
+        //add the new one
+        locationHistory.add(pair);
+        if (reportDate.isAfter(closest.start) &&
+            reportDate.isBefore(closest.end)) {
+          logger.d(
+              'Splitting closest, because new entry is in between with other location.');
+          //add the closest entry again with the end time only
+          locationHistory.add(LocationHistoryEntry(
+              LatLng(closest.location.latitude, closest.location.longitude),
+              closest.end,
+              closest.end));
+          //change the existing closest entry end date to the former start date
+          closest.end = closest.start;
+        }
+      } else {
+        logger.w(
+            'Location entry skipped because it conflicts with existing history');
+      }
+    } else {
+      logger.d('Closest not found. Adding to list.');
+      //no report before
+      LocationHistoryEntry pair = LocationHistoryEntry(
+          LatLng(report.latitude!, report.longitude!), reportDate, reportDate);
+      locationHistory.add(pair);
+    }
+  }
+
+  void addLocationHistory(List<Object?> historyList) {
+    locationHistory = historyList.map((item) {
+      return LocationHistoryEntry.fromJson(item as Map<String, dynamic>);
+    }).toList();
+  }
+
+  DateTime latestHistoryEntry() {
+    if (locationHistory.isEmpty) {
+      return DateTime.fromMicrosecondsSinceEpoch(0);
+    }
+    return locationHistory.first.end;
+  }
+
+  void addDecryptedHash(String? hash) {
+    if (hash != null && hash.length >= 10) {
+      hashesWithTS[hash.substring(hash.length - 10)] =
+          DateTime.now().millisecondsSinceEpoch;
+    }
+  }
+
+  bool containsHash(String? hash) {
+    if (hash == null || hash.length < 10) {
+      return false;
+    }
+
+    return hashesWithTS.containsKey(hash.substring(hash.length - 10));
+  }
+
+  void removeOldHashes() {
+    hashesWithTS.removeWhere((key, value) {
+      int sevenDaysAgo =
+          DateTime.now().millisecondsSinceEpoch - (7 * 24 * 60 * 60 * 1000);
+      return value < sevenDaysAgo;
+    });
+  }
+
+  void clearLocationHistory() {
+    locationHistory.clear();
+  }
+
+  List<LocationHistoryEntry> getSortedLocationHistory() {
+    locationHistory.sort((a, b) {
+      return a.start.compareTo(b.start);
+    });
+
+    return locationHistory;
+  }
+}

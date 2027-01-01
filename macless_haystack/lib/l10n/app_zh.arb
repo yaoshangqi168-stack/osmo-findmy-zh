@@ -1,0 +1,227 @@
+{
+  "@@locale": "zh",
+  "appTitle": "查找定位",
+  "locations": "定位地图",
+  "accessories": "设备列表",
+  "updatingLocations": "正在更新位置...",
+  "noUpdateYet": "尚未更新",
+  "newReportsAt": "{count} 条新位置 · {time}",
+  "@newReportsAt": {
+    "placeholders": {
+      "count": {"type": "int"},
+      "time": {"type": "String"}
+    }
+  },
+  "noNewLocations": "暂无新位置上报。",
+  "newLocationReportsFound": "已获取 {count} 条新定位报告。{inactiveMessage}",
+  "@newLocationReportsFound": {
+    "placeholders": {
+      "count": {"type": "int"},
+      "inactiveMessage": {"type": "String"}
+    }
+  },
+  "couldNotUpdateLocations": "无法更新位置，请检查后端地址和密码后重试。",
+  "couldNotLoadAccessories": "无法从本地存储读取设备列表。",
+  "retry": "重试",
+  "noLocationData": "暂无定位数据，请点击刷新获取最新位置。",
+  "fitAllAccessories": "显示全部设备",
+  "fitAllAccessoriesOnMap": "在地图上居中显示所有设备",
+  "fitAllHistoryLocations": "显示全部筛选轨迹",
+  "fitAllHistoryLocationsOnMap": "在地图上显示所有筛选的历史位置",
+  "showAccessory": "定位到 {name}",
+  "@showAccessory": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "swipeForActions": "左右滑动设备条目可进行操作",
+  "noAccessories": "暂无设备",
+  "addAccessoryHint": "点击右下角添加或导入设备 JSON 文件即可查看定位。",
+  "addAccessory": "添加设备",
+  "locationUnavailable": "暂无位置信息",
+  "inactiveAccessories": "已停用的设备",
+  "refresh": "刷新",
+  "navigate": "导航",
+  "history": "历史轨迹",
+  "activate": "启用",
+  "settings": "设置",
+  "endpointUrl": "后端服务器地址 (URL)",
+  "endpointUsername": "后端用户名",
+  "endpointPassword": "后端密码",
+  "daysToFetch": "拉取历史定位的天数",
+  "latestLocationOnly": "仅显示最新位置",
+  "cancel": "取消",
+  "save": "保存",
+  "about": "关于",
+  "supportDevelopment": "如果你喜欢这个开源项目，可以支持原作者开发：",
+  "buyMeACoffee": "请作者喝杯咖啡",
+  "showDeviceLocation": "在地图上显示本机位置",
+  "fetchLocationsOnStartup": "打开页面时自动刷新位置",
+  "isActive": "启用该设备",
+  "changesSaved": "修改已保存！",
+  "resetAccessory": "清空定位缓存",
+  "deleteAccessory": "删除设备",
+  "editAccessory": "编辑",
+  "accessoryActions": "设备操作",
+  "allAccessoryDataDeleted": "该设备的当前及历史定位数据已清空",
+  "pickAColor": "选择标记颜色",
+  "color": "颜色",
+  "icon": "图标",
+  "change": "更改",
+  "importAccessory": "导入设备",
+  "importFromJson": "从 JSON 文件导入",
+  "selectAccessoryConfiguration": "选择设备配置方式",
+  "createNewAccessory": "新建设备",
+  "create": "创建",
+  "lastSeen": "最近更新：{time}",
+  "@lastSeen": {
+    "placeholders": {
+      "time": {"type": "String"}
+    }
+  },
+  "never": "从未",
+  "keyImportFailed": "密钥导入失败，请检查私钥格式是否正确。",
+  "import": "导入",
+  "exportAllAccessoriesJson": "导出全部设备 (JSON)",
+  "exportAccessoryJson": "导出此设备 (JSON)",
+  "exportHashedAdvertisementKey": "导出哈希广播公钥 (Base64)",
+  "exportAdvertisementKey": "导出广播公钥 (Base64)",
+  "exportPrivateKey": "导出私钥 (Base64)",
+  "exportKeysForAccessory": "导出 {name} 的密钥",
+  "@exportKeysForAccessory": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "keyOverview": "密钥总览",
+  "privateKey": "私钥：",
+  "privateKeyDescription": "用于在本地解密定位报告的私密密钥。",
+  "advertisementKey": "广播公钥：",
+  "advertisementKeyDescription": "通过蓝牙向外广播的精简公钥。",
+  "hashedAdvertisementKey": "哈希广播公钥：",
+  "hashedAdvertisementKeyDescription": "用于向苹果服务器查询加密定位报告。",
+  "accessory": "设备配置文件：",
+  "accessoryDescription": "包含该设备全部信息的 JSON 备份文件。",
+  "close": "关闭",
+  "createOnly": "仅创建",
+  "createAndDeploy": "创建并部署",
+  "secureKeyPairNotice": "系统将自动为你生成安全密钥对。",
+  "selectAccessories": "选择要导入的设备",
+  "successfullyImported": "成功导入 {count} 个设备。",
+  "@successfullyImported": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "parseJsonError": "无法解析 JSON 文件，请检查文件格式是否正确。",
+  "importError": "导入出错。",
+  "unknownImportError": "发生未知错误，请重试。",
+  "id": "编号 (ID)",
+  "name": "名称",
+  "additionalKeys": "额外轮换密钥",
+  "privateKeyBase64": "私钥 (Base64)",
+  "privateKeyRequired": "必须填写私钥。",
+  "invalidBase64Key": "必须是有效的 Base64 密钥。",
+  "idRequired": "必须填写 ID。",
+  "idInteger": "ID 必须是整数。",
+  "nameRequired": "必须填写设备名称。",
+  "nameLength": "名称不能为空且不超过 30 个字符。",
+  "howToDeploy": "部署指南",
+  "deploymentCongratulations": "恭喜，设备创建成功！\n下一步是将生成的公钥烧录到蓝牙硬件中，目前支持 Nordic nRF5x、ESP32 以及 Linux HCI 平台，更多说明请访问",
+  "github": "GitHub",
+  "nordicNrf51": "Nordic nRF51",
+  "espressifEsp32": "乐鑫 ESP32",
+  "linuxHci": "Linux HCI",
+  "deploymentRequirementNrf51": "需要 nRF51822 芯片开发板，固件将广播你创建的公钥以接入苹果查找网络。",
+  "deploymentRequirementEsp32": "需要 ESP32 芯片开发板，固件将广播你创建的公钥以接入苹果查找网络。",
+  "deploymentRequirementLinux": "只需带蓝牙的 Linux 设备，通过 hcitool 脚本广播公钥即可接入苹果查找网络。",
+  "seeDeploymentGuide": "在 GitHub 查看部署说明",
+  "sendByMail": "通过邮件发送",
+  "continueLabel": "继续",
+  "requirements": "环境要求",
+  "download": "下载",
+  "build": "编译",
+  "firmwareDeployment": "固件烧录",
+  "usage": "使用方式",
+  "stepContinue": "下一步",
+  "finish": "完成",
+  "back": "上一步",
+  "copy": "复制",
+  "refreshLocations": "刷新位置",
+  "updatingLocationsTooltip": "正在更新位置",
+  "howManyDaysBack": "查询最近几天？",
+  "deploymentNrf51Title": "nRF51822 烧录部署",
+  "deploymentEsp32Title": "ESP32 烧录部署",
+  "deploymentLinuxTitle": "Linux HCI 部署",
+  "firmwareNrf51Requirements": "编译固件需要 GNU Arm Embedded Toolchain。",
+  "firmwareDownload": "从 GitHub 下载固件源码并进入对应目录。",
+  "firmwareNrf51Build": "将 main.c 中的占位公钥替换为实际广播公钥，然后运行 make 编译。",
+  "firmwareNrf51Deployment": "编译完成后使用以下命令将固件烧录进芯片。",
+  "fillMicrocontrollerVolume": "请填写开发板挂载目录。",
+  "firmwareEsp32Requirements": "编译 ESP32 固件需要 ESP-IDF、Python 3 及 venv 环境。",
+  "firmwareEsp32Build": "运行 ESP-IDF 编译命令生成固件。",
+  "firmwareEsp32Deployment": "编译完成后运行 flash_esp32.sh 脚本烧录固件。",
+  "fillSerialPort": "请填写串口设备名。",
+  "firmwareLinuxRequirements": "在带低功耗蓝牙的 Linux 设备上安装 hcitool 与 Python 3。",
+  "firmwareLinuxDownload": "下载配置蓝牙广播的 Python 脚本。",
+  "firmwareLinuxUsage": "运行脚本开始发送蓝牙广播。",
+  "colorLabel": "颜色：",
+  "iconLabel": "图标：",
+  "nameLabel": "设备名称",
+  "idLabel": "编号",
+  "keyImportDescription": "请输入设备参数（可在导出的设备文件中找到）。",
+  "exportKeyExplanation": "密钥总览",
+  "deploymentKeyPlaceholder": "<广播公钥>",
+  "inactiveAccessoriesSkipped": " 已跳过 {count} 个未启用设备。",
+  "@inactiveAccessoriesSkipped": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "distanceKilometers": "{distance} 公里",
+  "@distanceKilometers": {
+    "placeholders": {
+      "distance": {"type": "String"}
+    }
+  },
+  "justNow": " · 刚刚",
+  "minutesAgo": " · {count} 分钟前",
+  "@minutesAgo": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "hoursAgo": " · {count} 小时前",
+  "@hoursAgo": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "daysAgo": " · {count} 天前",
+  "@daysAgo": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "historyReports": "{name}（{count} 条历史记录）",
+  "@historyReports": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "count": {"type": "int"}
+    }
+  },
+  "latitudeLongitude": "纬度：{latitude}，经度：{longitude}",
+  "@latitudeLongitude": {
+    "placeholders": {
+      "latitude": {"type": "String"},
+      "longitude": {"type": "String"}
+    }
+  },
+  "enableGeocoding": "开启地址反查（显示中文街道）",
+  "geocodingDescriptionWebPrefix": "经纬度坐标将发送至第三方地址解析服务 ",
+  "geocodingDescriptionWebSuffix": "。",
+  "geocodingDescriptionAndroid": "经纬度坐标将发送至 Android 系统地理编码服务。",
+  "geocodingDescriptionSystem": "经纬度坐标将发送至系统地理编码服务。",
+  "geocodingEnableHint": "地址反查未开启（可在设置中打开）",
+  "geocodingRateLimitExceeded": "地址反查请求频率超限，请稍后再试"
+}
